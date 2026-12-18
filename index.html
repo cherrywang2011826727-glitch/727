@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霓光潮汐演唱會・行前模擬</title>
+<style>
+:root{--bg:#f4f2ff;--card:#fff;--ink:#1b1740;--mute:#5d5a85;--line:#d8d4f5;--a:#e0307a;--b:#0b8fb0;--ok:#1a9a5b;--bad:#d23c3c}
+@media (prefers-color-scheme:dark){:root{--bg:#14113a;--card:#1e1a52;--ink:#f2f0ff;--mute:#a9a5d8;--line:#3a3480;--a:#ff5c9c;--b:#4fd6f2;--ok:#4ade9a;--bad:#ff7a7a}}
+*{box-sizing:border-box}
+html{color-scheme:light dark;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 80px}
+header{padding:56px 0 28px}
+h1{font:900 clamp(34px,8vw,60px)/1.1 "Noto Serif TC","PMingLiU",serif;margin:0 0 10px;letter-spacing:.02em}
+h1 span{color:var(--a)}
+.sub{color:var(--mute);margin:0 0 18px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.bar div{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .3s}
+.bar p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.tl{position:relative;margin:28px 0 0;padding-left:34px}
+.tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.st{position:relative;margin-bottom:26px}
+.st:before{content:"";position:absolute;left:-30px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--a)}
+.st.done:before{background:var(--ok);border-color:var(--ok)}
+.when{font-weight:900;color:var(--a);font-size:15px}
+.st h2{margin:0 0 4px;font-size:22px}
+.say{color:var(--mute);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.task input{margin-top:6px;accent-color:var(--a);width:17px;height:17px;flex:none}
+.task input:checked+span{text-decoration:line-through;color:var(--mute)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;background:var(--a);color:#fff;font-weight:700}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#game{text-align:center;margin-top:12px}
+#screen{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.big{font-size:44px;font-weight:900;margin:0}
+.zones{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%}
+.zones button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.zones button:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+#go{font-size:24px;padding:16px 34px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--b);color:#041a22;border-color:var(--b)}
+svg{width:100%;height:auto;display:block;margin:6px 0}
+.z{cursor:pointer;stroke:var(--bg);stroke-width:2}
+.z.sel{stroke:var(--ink);stroke-width:3}
+.sc{fill:var(--a)}
+.lbl{font-size:12px;fill:#fff;pointer-events:none;font-weight:700}
+.info b{color:var(--a)}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:99px;margin:2px 4px 2px 0;border:1px solid var(--line)}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>霓光潮汐<span>・</span>Neon Tide<br>《潮間帶》巡迴演唱會</h1>
+<p class="sub">一支虛構的五人樂團，一場你一定要去的演唱會。從三個月前開始，一步一步做完該做的事，直到演唱會前一天。</p>
+<div class="card info"><b>設定</b>：霓光潮汐出道五週年，宣布高雄單場。開演日是你的「D-Day」，下面所有倒數都以它為準。勾選任務會累積準備進度，你也可以玩搶票模擬、查看場館座位。</div>
+</header>
+
+<div class="bar" role="status"><div><i id="pb"></i></div><p id="pt">準備進度 0%</p></div>
+<div class="tl" id="tl"></div>
+
+<section id="seats" style="margin-top:40px">
+<h2>場館座位指南：坐哪裡看得最清楚？</h2>
+<p class="sub">三種虛構場館，點選分區看視野分析。</p>
+<div class="tabs" id="vt" role="tablist"></div>
+<div class="card"><svg id="map" viewBox="0 0 400 260" role="img" aria-label="場館座位示意圖"></svg><div class="info" id="vi"></div></div>
+</section>
+<footer>全部內容皆為虛構。祝你的手燈永遠有電。</footer>
+</div>
+
+<script>
+const STAGES=[
+{t:"D-90",h:"官方宣布巡演",s:"推播跳出來的那一刻，你的心跳加速。先別慌，這時候做準備最划算。",k:["追蹤官方帳號並開啟通知","註冊並登入官方會員（預售通常要會員）","問清楚同行的人：想去的人各幾張？預算多少？","查好各場館票價與限購張數","把開賣日期寫進行事曆，設兩個提醒"]},
+{t:"D-60",h:"預售前置作業",s:"搶票比的不是手速，而是誰先把資料備齊。",k:["完成實名認證、核對姓名與手機號碼","確認信用卡有效、額度足夠、可以線上付款","確認取票方式（電子票或超商／現場取票）","決定首選、次選、第三選的票價區","看下面的座位指南，把各區的優缺點記下來","測試家裡網路，準備手機熱點當備用"]},
+{t:"D-30",h:"開賣日！搶票模擬",s:"早上十點開賣。九點四十五分你已經就位，下面可以先練習一次。",k:["開賣前 15 分鐘登入並停在購票頁","關掉 VPN 與多餘分頁，不要狂按重新整理","同一帳號不要多裝置同時排隊","排隊時別關頁，輪到你再選區","選不到最愛的區，先抓到票比什麼都重要","買到票後立刻截圖保存訂單"],game:1},
+{t:"D-21",h:"交通與住宿",s:"同一天有幾萬人在找房間，晚一週價格可能多一倍。",k:["訂好高鐵、客運或機票（可取消的優先）","訂好住宿，離場館越近越好","查散場時間的捷運末班車與計程車叫車點","同行的人互相確認行程與費用分攤"]},
+{t:"D-14",h:"應援準備",s:"你的應援物，就是你這一晚的造型。",k:["看官方公告：哪些應援物可以帶？尺寸有限制嗎？","準備手燈或應援棒，並預訂備用電池","製作手幅（注意尺寸，不可遮擋後方觀眾）","和朋友約好應援服裝或顏色","訂購場內周邊的預算先留好"]},
+{t:"D-7",h:"行前一週確認",s:"還有七天，是時候把歌單複習到可以大合唱的程度。",k:["把演唱會常唱的歌單練熟，並學會應援口號","確認電子票或取票資訊，離線備份","查天氣預報，決定穿搭","如需請假，向公司或學校報備","整理一份行程表給同行的人"]},
+{t:"D-3",h:"體力與裝備",s:"站五小時、走兩萬步，演唱會比你想的更累。",k:["調整作息，開始早睡","試穿要穿去的鞋子，避免新鞋磨腳","準備行動電源並充飽電","買好簡單的藥品：止痛藥、OK繃、腸胃藥","領好現金與零錢","備好雨具（高雄午後雷陣雨不是玩笑）"]},
+{t:"D-1",h:"前一天：最後檢查",s:"明天就是 D-Day。把包包整理好，今晚好好睡。",k:["證件與票（實體與電子版都要）","手機充飽，行動電源充飽，充電線一條","手燈與備用電池","耳塞（高音量保護聽力）","水、小點心（先看場館規定能不能帶）","小包或透明袋，輕裝最好","衛生紙、濕紙巾、口罩","寫好同行者的集合時間與地點","設兩個鬧鐘，晚上十一點前上床"]}
+];
+const VENUES=[
+{n:"潮間帶 Livehouse",d:"約 1,500 人，站席為主，離舞台很近。",c:"站席是這裡的靈魂。",z:[
+["前排站區",60,150,280,45,"#e0307a","最靠近舞台，能看到成員的表情與汗水。<b>優點：</b>臨場感最強。<b>缺點：</b>人擠人，前排易被擠壓，個子矮的人要有心理準備。"],
+["中段站區",60,198,280,35,"#8a5cf0","<b>最均衡的位置。</b>視野不被擋、音響平衡，可以放心舞動。"],
+["後方站區",60,236,280,20,"#2b9fd0","靠近吧台和出口，不會太擠。<b>缺點：</b>視野容易被前面的人擋住。"]],
+st:[120,30,160,28]},
+{n:"海潮體育館",d:"約 8,000 人，有座位區與搖滾站區。",c:"座位區的選擇是關鍵。",z:[
+["搖滾站區",110,100,180,50,"#e0307a","最靠近舞台，但要站到底。想看清舞台就靠中間，靠旁邊的視野有限。"],
+["看台 1 樓正面",90,160,220,40,"#8a5cf0","<b>公認最佳視野。</b>平視舞台、音響最均衡，票價較貴。"],
+["看台 1 樓側面",30,100,70,100,"#2b9fd0","離舞台近，但角度偏，有時會看到舞台側面的設備。"],
+["看台 2 樓",60,208,280,45,"#4aa36c","價格親民，能看到完整舞台設計與燈光。<b>缺點：</b>離成員較遠，建議帶望遠鏡。"]],
+st:[140,40,120,28]},
+{n:"星海巨蛋",d:"約 30,000 人，場地最大，有延伸舞台。",c:"遠近都要看大螢幕。",z:[
+["內場 A 區",120,92,160,40,"#e0307a","靠近主舞台，但在後排時可能看不到舞台，只能看大螢幕。"],
+["內場 B 區",120,138,160,38,"#8a5cf0","靠近延伸舞台或副舞台，成員常會走過來，互動機會多。"],
+["看台 1 樓",40,182,320,32,"#2b9fd0","<b>性價比最高。</b>俯視全場，能同時看清舞台與燈光效果。"],
+["看台 2 樓",30,220,340,34,"#4aa36c","離舞台很遠，主要看大螢幕。<b>優點：</b>可以看到完整的應援海。"]],
+st:[150,30,100,28]}];
+
+const $=s=>document.querySelector(s);
+const tl=$("#tl");
+let total=0,done=0;
+STAGES.forEach((s,i)=>{
+ const el=document.createElement("div");el.className="st";
+ let h=`<div class="when">倒數 ${s.t.slice(2)} 天</div><h2>${s.h}</h2><p class="say">${s.s}</p><div class="card">`;
+ s.k.forEach((k,j)=>{total++;h+=`<label class="task"><input type="checkbox" data-s="${i}"><span>${k}</span></label>`});
+ h+="</div>";
+ if(s.game)h+=`<div class="card" id="game"><b>搶票模擬</b><div id="screen"><p style="margin:0">準備好之後，按下開始。倒數結束的瞬間按下「搶票」，不要太早。</p><button id="start">開始模擬</button></div></div>`;
+ el.innerHTML=h;tl.appendChild(el);
+});
+const stEls=[...document.querySelectorAll(".st")];
+function upd(){
+ const boxes=[...document.querySelectorAll(".task input")];
+ done=boxes.filter(b=>b.checked).length;
+ const p=Math.round(done/total*100);
+ $("#pb").style.width=p+"%";
+ $("#pt").textContent=`準備進度 ${p}%（${done}／${total}）`+(p==100?" 全部完成，明天見！":"");
+ stEls.forEach((e,i)=>e.classList.toggle("done",[...e.querySelectorAll("input")].every(b=>b.checked)));
+}
+tl.addEventListener("change",upd);upd();
+
+/* 搶票模擬 */
+const scr=$("#screen");
+let tmr,t0,early;
+function show(h){scr.innerHTML=h}
+function startGame(){
+ early=false;let n=3;
+ show(`<p class="big">${n}</p><p style="margin:0">等倒數結束</p><button id="go" disabled>搶票</button>`);
+ $("#go").disabled=false;
+ $("#go").onclick=()=>{early=true;clearTimeout(tmr);show(`<p class="big">太早了</p><p>系統判定你提前送出，被擋在門外。耐心等開賣時間，再按一次。</p><button id="again">再試一次</button>`);$("#again").onclick=startGame};
+ const tick=()=>{
+  n--;
+  if(n>0){const b=scr.querySelector(".big");if(b)b.textContent=n;tmr=setTimeout(tick,900)}
+  else{const b=scr.querySelector(".big");b.textContent="開賣！";
+   const wait=300+Math.random()*900;
+   tmr=setTimeout(()=>{t0=performance.now();$("#go").onclick=hit;$("#go").style.background="var(--ok)";scr.querySelector("p:nth-of-type(2)").textContent="現在！"},wait);
+  }};
+ tmr=setTimeout(tick,900);
+}
+function hit(){
+ const rt=Math.round(performance.now()-t0);
+ const q=Math.round(800+rt*6+Math.random()*3000);
+ show(`<p class="big">${rt} 毫秒</p><p style="margin:0">你進入排隊，前面有 <b id="q">${q}</b> 人。</p>`);
+ let cur=q;
+ const iv=setInterval(()=>{cur-=Math.round(q/18+Math.random()*q/30);
+  if(cur<=0){clearInterval(iv);zones(q)}else $("#q").textContent=cur},160);
+}
+function zones(q){
+ const list=[["搖滾區 / 內場",300],["看台 1 樓",1800],["看台 2 樓",3800],["站席後方",6000]];
+ const avail=list.map(l=>q<l[1]);
+ show(`<p style="margin:0">輪到你了！選一個區（有 8 秒）。<br><span style="color:var(--mute);font-size:14px">排隊越前面，選擇越多。</span></p><div class="zones">${list.map((l,i)=>`<button ${avail[i]?"":"disabled"} data-i="${i}">${l[0]}${avail[i]?"":"（售完）"}</button>`).join("")}</div><p id="cd" style="margin:0"></p>`);
+ if(!avail.some(Boolean)){show(`<p class="big">全部售完</p><p>這輪太慢了。回去檢查：網路、登入、快速點下去的練習。</p><button id="again">再試一次</button>`);$("#again").onclick=startGame;return}
+ let left=8;const cd=setInterval(()=>{left--;const c=$("#cd");if(c)c.textContent=left+" 秒";if(left<=0){clearInterval(cd);end(false,"選區逾時，座位被別人買走了。")}},1000);
+ scr.querySelectorAll(".zones button").forEach(b=>b.onclick=()=>{clearInterval(cd);captcha(list[b.dataset.i][0])});
+}
+function captcha(z){
+ const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);
+ show(`<p style="margin:0">已選「${z}」。輸入驗證碼：<b>${a} + ${b} = ?</b></p><input id="ans" inputmode="numeric" style="font-size:20px;width:90px;text-align:center;padding:6px"><button id="ok">送出</button>`);
+ $("#ans").focus();
+ const submit=()=>end(+$("#ans").value===a+b,"驗證碼錯誤，這張票被下一位買走了。",z);
+ $("#ok").onclick=submit;$("#ans").onkeydown=e=>{if(e.key==="Enter")submit()};
+}
+function end(ok,msg,z){
+ show(ok?`<p class="big" style="color:var(--ok)">搶到了！</p><p>${z} 訂單完成。這時候別忘了截圖，並勾選「開賣日」的任務。</p><button id="again" class="alt">再玩一次</button>`:`<p class="big" style="color:var(--bad)">失敗</p><p>${msg}</p><button id="again">再試一次</button>`);
+ $("#again").onclick=startGame;
+}
+$("#start").onclick=startGame;
+
+/* 場館座位 */
+const vt=$("#vt"),map=$("#map"),vi=$("#vi");
+function venue(i){
+ const v=VENUES[i];
+ [...vt.children].forEach((b,j)=>b.setAttribute("aria-selected",i==j));
+ let s=`<rect class="sc" x="${v.st[0]}" y="${v.st[1]}" width="${v.st[2]}" height="${v.st[3]}" rx="6"/><text class="lbl" x="${v.st[0]+v.st[2]/2}" y="${v.st[1]+v.st[3]/2+4}" text-anchor="middle">舞台</text>`;
+ v.z.forEach((z,j)=>{s+=`<rect class="z" data-j="${j}" x="${z[1]}" y="${z[2]}" width="${z[3]}" height="${z[4]}" rx="6" fill="${z[5]}" tabindex="0" role="button" aria-label="${z[0]}"/><text class="lbl" x="${z[1]+z[3]/2}" y="${z[2]+z[4]/2+4}" text-anchor="middle">${z[0]}</text>`});
+ map.innerHTML=s;
+ vi.innerHTML=`<p><b>${v.n}</b>：${v.d}${v.c}</p><p id="zi">點選上方的分區，查看視野評估。</p>`;
+ const pick=r=>{map.querySelectorAll(".z").forEach(x=>x.classList.remove("sel"));r.classList.add("sel");const z=v.z[r.dataset.j];$("#zi").innerHTML=`<b>${z[0]}</b>：${z[6]}`};
+ map.querySelectorAll(".z").forEach(r=>{r.onclick=()=>pick(r);r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(r)}}});
+}
+VENUES.forEach((v,i)=>{const b=document.createElement("button");b.textContent=v.n;b.setAttribute("role","tab");b.onclick=()=>venue(i);vt.appendChild(b)});
+venue(0);
+</script>
+</body>
+</html>
